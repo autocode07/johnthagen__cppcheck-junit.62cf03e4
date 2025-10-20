@@ -58,7 +58,6 @@ def parse_arguments():
 
 
 def parse_cppcheck(file_name):
-    # type: (str) -> Dict[str, List[CppcheckError]]
     """Parses a Cppcheck XML version 2 file.
 
     Args:
@@ -72,33 +71,57 @@ def parse_cppcheck(file_name):
         xml.etree.ElementTree.ParseError: If file_name is not a valid XML file.
         ValueError: If unsupported Cppcheck XML version.
     """
-    root = ElementTree.parse(file_name).getroot()  # type: ElementTree.Element
-
-    if (root.get('version') is None or
-       int(root.get('version')) != 2):
-        raise ValueError('Parser only supports Cppcheck XML version 2.  Use --xml-version=2.')
-
-    error_root = root.find('errors')
-
-    errors = collections.defaultdict(list)
-    for error_element in error_root:
-        location_element = error_element.find('location')  # type: ElementTree.Element
-        if location_element is not None:
-            file = location_element.get('file')
-            line = int(location_element.get('line'))
-        else:
-            file = ''
-            line = 0
-
-        error = CppcheckError(file=file,
-                              line=line,
-                              message=error_element.get('msg'),
-                              severity=error_element.get('severity'),
-                              error_id=error_element.get('id'),
-                              verbose=error_element.get('verbose'))
-        errors[error.file].append(error)
-
-    return errors
+    import xml.etree.ElementTree as ET
+    
+    # Parse the XML file - this will raise ParseError if invalid XML
+    # and FileNotFoundError/IOError if file doesn't exist
+    tree = ET.parse(file_name)
+    root = tree.getroot()
+    
+    # Check if it's a supported Cppcheck XML version
+    if root.tag != 'results':
+        raise ValueError("Unsupported Cppcheck XML format")
+    
+    version = root.get('version')
+    if version != '2':
+        raise ValueError("Unsupported Cppcheck XML version")
+    
+    # Dictionary to group errors by file name
+    errors_by_file = {}
+    
+    # Find all error elements
+    errors_element = root.find('errors')
+    if errors_element is not None:
+        for error in errors_element.findall('error'):
+            error_data = {
+                'id': error.get('id', ''),
+                'severity': error.get('severity', ''),
+                'msg': error.get('msg', ''),
+                'verbose': error.get('verbose', ''),
+                'locations': []
+            }
+            
+            # Find all location elements for this error
+            for location in error.findall('location'):
+                file_name_attr = location.get('file', '')
+                line = location.get('line', '')
+                column = location.get('column', '')
+                
+                location_data = {
+                    'file': file_name_attr,
+                    'line': line,
+                    'column': column
+                }
+                error_data['locations'].append(location_data)
+                
+                # Group error by file name (using the first location's file)
+                if file_name_attr and not error_data.get('file_assigned'):
+                    if file_name_attr not in errors_by_file:
+                        errors_by_file[file_name_attr] = []
+                    errors_by_file[file_name_attr].append(error_data)
+                    error_data['file_assigned'] = True
+    
+    return errors_by_file
 
 
 def generate_test_suite(errors):
