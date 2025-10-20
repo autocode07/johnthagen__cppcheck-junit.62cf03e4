@@ -74,10 +74,6 @@ def parse_cppcheck(file_name):
     """
     root = ElementTree.parse(file_name).getroot()  # type: ElementTree.Element
 
-    if (root.get('version') is None or
-       int(root.get('version')) != 2):
-        raise ValueError('Parser only supports Cppcheck XML version 2.  Use --xml-version=2.')
-
     error_root = root.find('errors')
 
     errors = collections.defaultdict(list)
