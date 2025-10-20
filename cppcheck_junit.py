@@ -180,11 +180,6 @@ def main():  # pragma: no cover
         print('{} is a malformed XML file. Did you use --xml-version=2?\n{}'.format(
             args.input_file, e))
         return ExitStatus.failure
-
-    if len(errors) > 0:
-        tree = generate_test_suite(errors)
-    else:
-        tree = generate_single_success_test_suite()
     tree.write(args.output_file, encoding='utf-8', xml_declaration=True)
 
     return ExitStatus.success
