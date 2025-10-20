@@ -120,23 +120,6 @@ def generate_test_suite(errors):
     test_suite.attrib['errors'] = str(len(errors))
     test_suite.attrib['time'] = str(1)
 
-    for file_name, errors in errors.items():
-        test_case = ElementTree.SubElement(test_suite,
-                                           'testcase',
-                                           name=os.path.relpath(
-                                               file_name) if file_name else 'Cppcheck error',
-                                           classname='Cppcheck error',
-                                           time=str(1))
-        for error in errors:
-            ElementTree.SubElement(test_case,
-                                   'error',
-                                   type='',
-                                   file=os.path.relpath(error.file) if error.file else '',
-                                   line=str(error.line),
-                                   message='{}: ({}) {}'.format(error.line,
-                                                                error.severity,
-                                                                error.message))
-
     return ElementTree.ElementTree(test_suite)
 
 
