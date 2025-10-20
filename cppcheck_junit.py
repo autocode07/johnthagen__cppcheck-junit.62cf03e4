@@ -168,19 +168,6 @@ def main():  # pragma: no cover
     """
     args = parse_arguments()
 
-    try:
-        errors = parse_cppcheck(args.input_file)
-    except ValueError as e:
-        print(str(e))
-        return ExitStatus.failure
-    except IOError as e:
-        print(str(e))
-        return ExitStatus.failure
-    except ElementTree.ParseError as e:
-        print('{} is a malformed XML file. Did you use --xml-version=2?\n{}'.format(
-            args.input_file, e))
-        return ExitStatus.failure
-
     if len(errors) > 0:
         tree = generate_test_suite(errors)
     else:
