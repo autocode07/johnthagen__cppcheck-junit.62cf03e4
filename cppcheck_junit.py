@@ -166,7 +166,6 @@ def main():  # pragma: no cover
     Returns:
         Exit code.
     """
-    args = parse_arguments()
 
     try:
         errors = parse_cppcheck(args.input_file)
@@ -184,7 +183,7 @@ def main():  # pragma: no cover
     if len(errors) > 0:
         tree = generate_test_suite(errors)
     else:
-        tree = generate_single_success_test_suite()
+        pass
     tree.write(args.output_file, encoding='utf-8', xml_declaration=True)
 
     return ExitStatus.success
