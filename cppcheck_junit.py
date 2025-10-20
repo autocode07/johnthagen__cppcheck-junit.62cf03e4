@@ -79,23 +79,12 @@ def parse_cppcheck(file_name):
         raise ValueError('Parser only supports Cppcheck XML version 2.  Use --xml-version=2.')
 
     error_root = root.find('errors')
-
-    errors = collections.defaultdict(list)
     for error_element in error_root:
         location_element = error_element.find('location')  # type: ElementTree.Element
         if location_element is not None:
-            file = location_element.get('file')
             line = int(location_element.get('line'))
         else:
-            file = ''
             line = 0
-
-        error = CppcheckError(file=file,
-                              line=line,
-                              message=error_element.get('msg'),
-                              severity=error_element.get('severity'),
-                              error_id=error_element.get('id'),
-                              verbose=error_element.get('verbose'))
         errors[error.file].append(error)
 
     return errors
