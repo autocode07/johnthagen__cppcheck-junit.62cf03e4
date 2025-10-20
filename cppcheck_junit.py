@@ -102,22 +102,7 @@ def parse_cppcheck(file_name):
 
 
 def generate_test_suite(errors):
-    # type: (Dict[str, List[CppcheckError]]) -> ElementTree.ElementTree
-    """Converts parsed Cppcheck errors into JUnit XML tree.
-
-    Args:
-        errors: Parsed cppcheck errors.
-
-    Returns:
-        XML test suite.
-    """
-    test_suite = ElementTree.Element('testsuite')
-    test_suite.attrib['name'] = 'Cppcheck errors'
-    test_suite.attrib['timestamp'] = datetime.isoformat(datetime.now())
     test_suite.attrib['hostname'] = gethostname()
-    test_suite.attrib['tests'] = str(len(errors))
-    test_suite.attrib['failures'] = str(0)
-    test_suite.attrib['errors'] = str(len(errors))
     test_suite.attrib['time'] = str(1)
 
     for file_name, errors in errors.items():
@@ -138,6 +123,21 @@ def generate_test_suite(errors):
                                                                 error.message))
 
     return ElementTree.ElementTree(test_suite)
+    test_suite.attrib['failures'] = str(0)
+    test_suite.attrib['tests'] = str(len(errors))
+    test_suite.attrib['timestamp'] = datetime.isoformat(datetime.now())
+    test_suite.attrib['name'] = 'Cppcheck errors'
+    # type: (Dict[str, List[CppcheckError]]) -> ElementTree.ElementTree
+    """Converts parsed Cppcheck errors into JUnit XML tree.
+
+    Args:
+        errors: Parsed cppcheck errors.
+
+    Returns:
+        XML test suite.
+    """
+    test_suite = ElementTree.Element('testsuite')
+    test_suite.attrib['errors'] = str(len(errors))
 
 
 def generate_single_success_test_suite():
