@@ -159,35 +159,41 @@ def generate_single_success_test_suite():
     return ElementTree.ElementTree(test_suite)
 
 
-def main():  # pragma: no cover
-    # type: () -> ExitStatus
+def main():
     """Main function.
 
     Returns:
         Exit code.
     """
-    args = parse_arguments()
-
     try:
+        args = parse_arguments()
+        
+        # Parse the Cppcheck XML file
         errors = parse_cppcheck(args.input_file)
+        
+        # Generate JUnit XML based on whether errors were found
+        if errors:
+            junit_xml = generate_test_suite(errors)
+        else:
+            junit_xml = generate_single_success_test_suite()
+        
+        # Write the JUnit XML to the output file
+        junit_xml.write(args.output_file, encoding='utf-8', xml_declaration=True)
+        
+        return ExitStatus.success
+        
+    except (IOError, OSError):
+        print('Error: Could not read input file or write output file.', file=sys.stderr)
+        return ExitStatus.failure
+    except ElementTree.ParseError:
+        print('Error: Invalid XML format in input file.', file=sys.stderr)
+        return ExitStatus.failure
     except ValueError as e:
-        print(str(e))
+        print('Error: {}'.format(e), file=sys.stderr)
         return ExitStatus.failure
-    except IOError as e:
-        print(str(e))
+    except Exception as e:
+        print('Error: {}'.format(e), file=sys.stderr)
         return ExitStatus.failure
-    except ElementTree.ParseError as e:
-        print('{} is a malformed XML file. Did you use --xml-version=2?\n{}'.format(
-            args.input_file, e))
-        return ExitStatus.failure
-
-    if len(errors) > 0:
-        tree = generate_test_suite(errors)
-    else:
-        tree = generate_single_success_test_suite()
-    tree.write(args.output_file, encoding='utf-8', xml_declaration=True)
-
-    return ExitStatus.success
 
 
 if __name__ == '__main__':  # pragma: no cover
