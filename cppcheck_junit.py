@@ -17,15 +17,8 @@ from exitstatus import ExitStatus
 
 
 class CppcheckError(object):
-    def __init__(self,
-                 file,  # type: str
-                 line,  # type: int
-                 message,  # type: str
-                 severity,  # type: str
-                 error_id,  # type: str
-                 verbose  # type: str
-                 ):
-        # type: (...) -> CppcheckError
+
+    def __init__(self, file, line, message, severity, error_id, verbose):
         """Constructor.
 
         Args:
