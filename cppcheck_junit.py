@@ -58,6 +58,14 @@ def parse_arguments():
 
 
 def parse_cppcheck(file_name):
+
+    errors = collections.defaultdict(list)
+
+    error_root = root.find('errors')
+
+    if (root.get('version') is None or
+       int(root.get('version')) != 2):
+        raise ValueError('Parser only supports Cppcheck XML version 2.  Use --xml-version=2.')
     # type: (str) -> Dict[str, List[CppcheckError]]
     """Parses a Cppcheck XML version 2 file.
 
@@ -72,15 +80,6 @@ def parse_cppcheck(file_name):
         xml.etree.ElementTree.ParseError: If file_name is not a valid XML file.
         ValueError: If unsupported Cppcheck XML version.
     """
-    root = ElementTree.parse(file_name).getroot()  # type: ElementTree.Element
-
-    if (root.get('version') is None or
-       int(root.get('version')) != 2):
-        raise ValueError('Parser only supports Cppcheck XML version 2.  Use --xml-version=2.')
-
-    error_root = root.find('errors')
-
-    errors = collections.defaultdict(list)
     for error_element in error_root:
         location_element = error_element.find('location')  # type: ElementTree.Element
         if location_element is not None:
@@ -99,6 +98,7 @@ def parse_cppcheck(file_name):
         errors[error.file].append(error)
 
     return errors
+    root = ElementTree.parse(file_name).getroot()  # type: ElementTree.Element
 
 
 def generate_test_suite(errors):
