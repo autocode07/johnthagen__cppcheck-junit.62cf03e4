@@ -117,7 +117,6 @@ def generate_test_suite(errors):
     test_suite.attrib['hostname'] = gethostname()
     test_suite.attrib['tests'] = str(len(errors))
     test_suite.attrib['failures'] = str(0)
-    test_suite.attrib['errors'] = str(len(errors))
     test_suite.attrib['time'] = str(1)
 
     for file_name, errors in errors.items():
